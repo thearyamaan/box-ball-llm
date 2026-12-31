@@ -44,6 +44,8 @@ What the box holds is always the same on both sides. A comparison counts only wi
 - *Kinds of slip.* The change from the last right line to the first wrong one is sorted into five groups and compared with the five kinds of slip. The rivals are groups made from the text of the wrong line, the box number and the load. The kind of slip can be read from the text, so text is a strong rival.
 - *A warning.* A simple classifier sees one right line and says whether the next one will be wrong. It has to beat one that sees only the box number and the load.
 
+**Its own summary.** After the walk, the model is asked for three facts about it: the longest soliton, the number of solitons, and whether any ball was lost. The question says how to read each one off the lines. What counts most is how often the summary is wrong when every line of the walk was right.
+
 ## Files
 
 | File | What it does |
@@ -53,6 +55,7 @@ What the box holds is always the same on both sides. A comparison counts only wi
 | `run.py` | Puts the rows to a model and saves its answers word for word |
 | `results.py` | How far the model gets, its kinds of slip, and the three comparisons |
 | `inside.py` | Groups the changes inside the model, and tests the warning |
+| `facts.py` | Asks for the three facts and checks them |
 | `boxball.py` | The simulator from [box-ball-solitons](https://github.com/thearyamaan/box-ball-solitons), unchanged. The answer keys are checked against it on 1,000 random rows |
 
 ```bash

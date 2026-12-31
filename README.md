@@ -29,6 +29,16 @@ An answer that leaves the form is called unreadable, and one that ends early is 
 
 **Choosing the instructions.** Three ways of asking are tried on 50 separate practice rows. The one with the highest share of boxes right before the first slip is kept, and nothing about it changes after that. No practice row is used in the test.
 
+**A long row or a full carrier?** The carrier fills up as it walks, so the two are tangled. Three comparisons pull them apart. Each changes one thing and holds the rest the same:
+
+| Comparison | One side | The other | Held the same |
+|---|---|---|---|
+| Load | 1 to 4 balls in hand | 5 or more | Box number |
+| Walk | Boxes 1 to 10 | Box 11 and later | Balls in hand |
+| Length | Rows of 10 or 20 | Rows of 40 or 80 | Box number and balls in hand |
+
+What the box holds is always the same on both sides. A comparison counts only with at least 100 cases on each side, and the 95% range comes from drawing whole rows again and again. These limits were set before the test. On made-up models that slip for one known reason, each comparison finds that reason and no other.
+
 ## Files
 
 | File | What it does |
@@ -36,6 +46,7 @@ An answer that leaves the form is called unreadable, and one that ends early is 
 | `walk.py` | Makes a row and its answer key, reads an answer, finds the first slip |
 | `ask.py` | The instructions, in three versions, and the practice rows |
 | `run.py` | Puts the rows to a model and saves its answers word for word |
+| `results.py` | How far the model gets, its kinds of slip, and the three comparisons |
 | `boxball.py` | The simulator from [box-ball-solitons](https://github.com/thearyamaan/box-ball-solitons), unchanged. The answer keys are checked against it on 1,000 random rows |
 
 ```bash

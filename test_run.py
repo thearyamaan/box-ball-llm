@@ -26,7 +26,7 @@ def test_the_ways_are_compared_by_boxes_right_before_the_first_slip():
 def test_a_stopped_run_carries_on(tmp_path, monkeypatch):
     asked = []
 
-    def pretend(model, tokenizer, jobs, way, use, at_once, save):
+    def pretend(model, tokenizer, jobs, way, use, room, save):
         for job in jobs:
             asked.append(job)
             save(job, "text")

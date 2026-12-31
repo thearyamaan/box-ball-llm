@@ -54,19 +54,24 @@ def share_right(text, key):
     return 1.0 if slip is None else min(slip[0] - 1, len(key)) / len(key)
 
 
-def answer_all(model, tokenizer, jobs, way, use, at_once, save):
-    """Put every (n, p, seed) to the model and give each answer to `save`. Rows of one length go together."""
+def answer_all(model, tokenizer, jobs, way, use, room, save):
+    """Put every (n, p, seed) to the model and give each answer to `save`. Rows of one length go together.
+
+    `room` is how many tokens, questions and answers together, fit on the GPU at once.
+    """
     import torch
     jobs = sorted(jobs, key=lambda job: -job[0])
     start = 0
     while start < len(jobs):
         n = jobs[start][0]
-        batch = [job for job in jobs[start:start + max(1, at_once // n)] if job[0] == n]
+        new = n * TOKENS_A_LINE + 40
+        size = max(1, room // (550 + new))  # the longest question takes 549 tokens
+        batch = [job for job in jobs[start:start + size] if job[0] == n]
         prompts = [tokenizer.apply_chat_template(messages(make_problem(*job, use)[0], way), tokenize=False, add_generation_prompt=True) for job in batch]
         tokens = tokenizer(prompts, return_tensors="pt", padding=True, padding_side="left").to(model.device)
         with torch.inference_mode():
             # The most likely token every time, with no penalty for repeating: the form repeats itself on purpose.
-            written = model.generate(**tokens, max_new_tokens=n * TOKENS_A_LINE + 40, do_sample=False, repetition_penalty=1.0,
+            written = model.generate(**tokens, max_new_tokens=new, do_sample=False, repetition_penalty=1.0,
                                      temperature=None, top_p=None, top_k=None, pad_token_id=tokenizer.pad_token_id)
         for job, answer in zip(batch, tokenizer.batch_decode(written[:, tokens["input_ids"].shape[1]:], skip_special_tokens=True)):
             save(job, answer)

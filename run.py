@@ -17,7 +17,7 @@ from ask import MODEL_NAME, WAYS, answer_all, practice, share_right
 from walk import ROWS_OF_EACH, SHARES, SIZES, first_slip, make_problem, read_answer
 
 DATA = Path(__file__).parent / "data"
-AT_ONCE = 4800  # boxes read together: 60 rows of 80, or 480 rows of 10. This fits on a free Colab T4
+ROOM = 150_000  # tokens on the GPU at once, which fits on a free Colab T4. Lower it if memory runs out
 
 
 def test_rows():
@@ -35,7 +35,7 @@ def load(path):
     return rows
 
 
-def run(model, tokenizer, jobs, way, use, path, at_once=AT_ONCE):
+def run(model, tokenizer, jobs, way, use, path, room=ROOM):
     """Ask for every answer that isn't in the file yet."""
     path.parent.mkdir(exist_ok=True)
     done = {(row["n"], row["p"], row["seed"]) for row in load(path) if row["way"] == way}
@@ -44,7 +44,7 @@ def run(model, tokenizer, jobs, way, use, path, at_once=AT_ONCE):
             n, p, seed = job
             file.write(json.dumps({"n": n, "p": p, "seed": seed, "way": way, "answer": answer}) + "\n")
             file.flush()
-        answer_all(model, tokenizer, [job for job in jobs if job not in done], way, use, at_once, save)
+        answer_all(model, tokenizer, [job for job in jobs if job not in done], way, use, room, save)
 
 
 def compare_ways(rows):

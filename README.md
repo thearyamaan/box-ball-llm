@@ -29,6 +29,16 @@ An answer that leaves the form is called unreadable, and one that ends early is 
 
 **Choosing the instructions.** Three ways of asking are tried on 50 separate practice rows. The one with the highest share of boxes right before the first slip is kept, and nothing about it changes after that. No practice row is used in the test.
 
+Qwen2.5-1.5B-Instruct on the practice rows:
+
+| Way of asking | Boxes right before the first slip | Rows wrong before box 5 |
+|---|---|---|
+| One message | **15.5%** | 33 of 50 |
+| Example first | 11.4% | 35 of 50 |
+| Example first, with steps | 11.3% | 35 of 50 |
+
+It keeps to the form but goes wrong almost at once, so there is little of a walk to study. That's why a larger model, Qwen2.5-3B-Instruct, becomes the main one. The way of asking is chosen on the larger model's practice rows, and both models then get the same test. I wrote this paragraph before the larger model had answered anything.
+
 **A long row or a full carrier?** The carrier fills up as it walks, so the two are tangled. Three comparisons pull them apart. Each changes one thing and holds the rest the same:
 
 | Comparison | One side | The other | Held the same |
@@ -64,4 +74,4 @@ pytest
 python run.py practice
 ```
 
-The model is [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct). It runs on a free Colab T4.
+The models are [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) and [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct). They run on a free Colab T4.

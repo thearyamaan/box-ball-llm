@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does it drop the ball?</title>
+<meta name="description" content="Watch a language model walk along a row of boxes, and catch the exact moment it loses count.">
+<meta property="og:title" content="Where does it drop the ball?">
+<meta property="og:description" content="Watch a language model walk along a row of boxes, and catch the exact moment it loses count.">
+<meta property="og:url" content="https://thearyamaan.github.io/box-ball-llm/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://thearyamaan.github.io/box-ball-llm/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFC629">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23FFC629'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23D0243A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Dela+Gothic+One&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: only light;
+  --page: #FFC629;
+  --ink: #14110B;
+  --box: #F0B21A;
+  --white: #FFFFFF;
+  --blue: #1F5FE0;
+  --red: #D0243A; /* only for a slip */
+  --title: "Dela Gothic One", "Arial Black", sans-serif;
+  --text: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --typed: "Courier Prime", "Courier New", monospace;
+  --gutter: clamp(20px, 5vw, 80px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 400 clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem)/1.5 var(--text);
+}
+h1, h2, h3, p, ul, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 1.2rem + 3.6vw, 4.6rem); }
+h2 { font-size: clamp(1.95rem, 1.2rem + 3vw, 4rem); max-width: 17ch; }
+h3 { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem); margin-bottom: 0.6em; }
+p { max-width: 58ch; text-wrap: pretty; }
+p + p { margin-top: 0.8em; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 4px; }
+svg { display: block; }
+svg text { font-family: var(--text); fill: var(--ink); }
+.wrap { width: min(1240px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+section { padding-block: clamp(76px, 10vw, 156px) 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+
+/* Buttons and sliders */
+.btn {
+  min-height: 52px; padding: 0 1.35em; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--ink); color: var(--page); font: 700 1.0625rem/1 var(--text);
+  transition: transform 0.12s ease-out;
+}
+.btn.soft { background: var(--box); color: var(--ink); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(2px) scale(0.98); }
+.btn[aria-disabled="true"] { opacity: 0.45; cursor: default; transform: none; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.switch { display: inline-flex; padding: 5px; gap: 4px; border-radius: 14px; background: var(--box); }
+.switch button { min-height: 46px; padding: 0 1em; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 700 1.0625rem/1.1 var(--text); cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.slider { display: block; }
+.slider span { display: flex; justify-content: space-between; gap: 1em; font-weight: 700; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--box); }
+input[type="range"]::-moz-range-track { height: 14px; border-radius: 7px; background: var(--box); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--ink);
+}
+input[type="range"]::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--ink); }
+
+/* Opening */
+.opening { padding-top: clamp(20px, 3vw, 40px); }
+.lede { margin-top: 0.9em; max-width: 62ch; }
+.which { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: clamp(18px, 2vw, 26px); }
+.stage { position: relative; padding: 92px 0 84px; }
+.cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); row-gap: 176px; }
+.cell { position: relative; text-align: center; font-size: 0.875rem; font-weight: 500; line-height: 1.6; }
+.cell::before { content: ""; display: block; margin: 0 4%; aspect-ratio: 1; background: var(--box); border-radius: 9%; }
+.cell.slip::before { box-shadow: 0 0 0 4px var(--red); }
+.ball { position: absolute; left: 13%; top: 0; width: 74%; aspect-ratio: 1; margin-top: 9%; border-radius: 50%; background: var(--white); transition: transform 0.24s ease-out, opacity 0.16s linear; }
+.ball.up { transform: translateY(-70%) scale(0.5); opacity: 0; }
+.tag {
+  position: absolute; left: 0; top: 0; width: 64px; height: 52px; margin-left: -32px; display: grid; place-items: center; border-radius: 10px;
+  font: 400 1.6rem/1 var(--title); font-variant-numeric: tabular-nums; transition: transform 0.24s ease-out, background-color 0.12s linear; pointer-events: none;
+}
+.tag::after { content: ""; position: absolute; left: 50%; margin-left: -8px; border: 8px solid transparent; }
+#model { background: var(--white); color: var(--ink); }
+#model::after { top: 100%; border-top-color: var(--white); border-bottom: 0; }
+#model.slip { background: var(--red); color: var(--white); }
+#model.slip::after { border-top-color: var(--red); }
+#truth { background: var(--ink); color: var(--page); }
+#truth::after { bottom: 100%; border-bottom-color: var(--ink); border-top: 0; }
+.stage.jump .tag, .stage.jump .ball { transition: none; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 20px; }
+.key span { display: inline-flex; align-items: center; gap: 10px; }
+.key i { width: 26px; height: 20px; border-radius: 5px; display: inline-block; flex: none; }
+.below { display: grid; gap: 28px clamp(28px, 4vw, 64px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; }
+.says { min-height: 4.6em; font-size: 1.15em; font-weight: 500; line-height: 1.4; }
+.says strong { font-weight: 700; }
+.info { margin-top: 18px; }
+
+/* What the model wrote */
+.typed { background: var(--ink); color: #FFF3CF; border-radius: 14px; padding: 18px 20px; font: 400 1.0625rem/1.55 var(--typed); overflow: hidden; }
+.typed h3 { font: 700 1rem/1.4 var(--text); margin-bottom: 10px; }
+.typed ol { margin: 0; padding: 0; list-style: none; }
+.typed li { white-space: pre-wrap; padding: 0 8px; margin-inline: -8px; }
+.typed li.slip { background: var(--red); color: #fff; font-weight: 700; border-radius: 5px; }
+.typed li.right { color: var(--page); }
+.typed li b { color: var(--page); }
+.typed li.wait { color: #B9AE90; }
+.roll { height: 14.2em; margin-inline: -8px; padding-inline: 8px; overflow: hidden auto; scrollbar-color: #6b6350 transparent; }
+.typed :focus-visible { outline-color: var(--page); outline-offset: 2px; }
+
+.pair { display: grid; gap: 20px clamp(32px, 6vw, 96px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.gap { margin-top: clamp(28px, 4vw, 52px); }
+.note { margin-top: 14px; }
+
+/* Guess */
+.forty { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 2px; }
+.forty.short { grid-template-columns: repeat(20, minmax(0, 1fr)); margin: 18px 0 20px; }
+.forty i { aspect-ratio: 1; background: var(--box); border-radius: 9%; display: grid; place-items: center; }
+.forty i.on::after { content: ""; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--white); }
+.steer { display: grid; gap: 14px clamp(24px, 4vw, 64px); grid-template-columns: minmax(0, 1.6fr) auto; align-items: center; margin-top: 22px; }
+
+/* Bars */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 18px; font-weight: 700; }
+.legend span { display: inline-flex; align-items: center; gap: 10px; }
+.legend i { width: 20px; height: 20px; border-radius: 5px; }
+.bars { display: grid; gap: 16px; }
+.bar { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr); gap: 4px 24px; align-items: center; }
+.bar > b { font-weight: 700; line-height: 1.25; }
+.bar > b small { display: block; font-weight: 400; font-size: 0.875em; }
+.bar div { display: grid; gap: 2px; }
+.bar p { display: flex; align-items: center; gap: 10px; max-width: none; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.bar p i { height: 22px; width: calc((100% - 6.2em) * var(--w)); border-radius: 0 4px 4px 0; flex: none; }
+.big { background: var(--ink); } .small { background: var(--blue); }
+.axis { border-top: 2px solid var(--ink); display: flex; justify-content: space-between; }
+
+/* Three panels */
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 44px); }
+.panels h3 { margin-bottom: 8px; }
+.read { min-height: 3em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+/* Five ways */
+.five { display: grid; gap: 28px clamp(28px, 4vw, 64px); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; }
+.five > div { min-width: 0; }
+.kinds { display: grid; gap: 10px; }
+.kinds button { text-align: left; border: 0; border-radius: 12px; background: var(--box); color: var(--ink); padding: 14px 18px; font: 400 1rem/1.4 var(--text); cursor: pointer; }
+.kinds button b { display: block; font: 400 1.2rem/1.2 var(--title); margin-bottom: 4px; }
+.kinds button em { display: block; font-style: normal; font-weight: 700; margin-top: 4px; }
+.kinds button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.example { position: sticky; top: 20px; display: grid; gap: 16px; }
+.example p { margin: 0; }
+
+details { margin-top: 18px; }
+summary { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 4px 0 18px; font-size: 1rem; }
+caption { text-align: left; padding-bottom: 6px; }
+th, td { padding: 5px 0 5px clamp(9px, 1.6vw, 26px); text-align: right; }
+th:first-child { padding-left: 0; text-align: left; }
+
+/* End */
+.end { display: grid; gap: 28px clamp(32px, 6vw, 96px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 28px; }
+.end ul { padding: 0; list-style: none; display: grid; gap: 6px; }
+.end li a { display: inline-block; padding-block: 8px; }
+footer { padding-block: clamp(72px, 9vw, 130px) clamp(40px, 5vw, 72px); }
+footer p:first-child { font: 400 clamp(1.7rem, 1rem + 3.4vw, 4rem)/1.05 var(--title); max-width: none; }
+footer a { display: inline-block; padding-block: 12px; }
+
+@media (max-width: 1000px) {
+  .below, .five { grid-template-columns: minmax(0, 1fr); }
+  .example { position: static; }
+}
+@media (max-width: 700px) {
+  .pair, .end, .steer, .panels { grid-template-columns: minmax(0, 1fr); }
+  .steer .btn { justify-self: start; }
+  .cells { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .stage { padding: 62px 0 60px; } .cells { row-gap: 120px; }
+  .below > div:first-child { display: flex; flex-direction: column; } .below .key { order: 3; margin: 20px 0 0; } .below .info { order: 4; }
+  .tag { width: 50px; height: 42px; margin-left: -25px; font-size: 1.3rem; }
+  .says { min-height: 4.4em; } .lede { font-size: 1rem; }
+  .forty { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+  .bar { grid-template-columns: minmax(0, 1fr); }
+  .typed { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; padding: 16px var(--gutter); font-size: clamp(0.6rem, 3.05vw, 1.0625rem); }
+  .which .switch { width: 100%; } .which .switch button { flex: 1; padding: 0 0.3em; font-size: 0.9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="opening wrap">
+  <h1>Where does it drop the ball?</h1>
+  <p class="lede">A language model walks along a row of boxes, carrying balls. At a ball, it picks it up. At an empty box, it drops one if it’s holding any. Watch for the exact moment it loses count.</p>
+  <div class="which">
+    <div class="switch" role="group" aria-label="Which model to watch">
+      <button type="button" data-model="big" aria-pressed="true">Larger model, 3B</button>
+      <button type="button" data-model="small" aria-pressed="false">Smaller model, 1.5B</button>
+    </div>
+    <p id="runInfo"></p>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="tag" id="model">0</div>
+    <div class="cells" id="cells"></div>
+    <div class="tag" id="truth">0</div>
+  </div>
+  <div class="below">
+    <div>
+      <div class="key">
+        <span><i style="background:var(--white)"></i>balls the model says it holds</span>
+        <span><i style="background:var(--ink)"></i>balls it really holds</span>
+      </div>
+      <p class="says" id="says"></p>
+      <p class="sr" role="status" id="aloud"></p>
+      <div class="btns">
+        <button class="btn" id="play" type="button">Play</button>
+        <button class="btn soft" id="next" type="button">Next box</button>
+        <button class="btn soft" id="another" type="button">Another run</button>
+      </div>
+      <p class="info">Every run here is real and was saved word for word. The page plays them back and never runs a model.</p>
+    </div>
+    <div class="typed">
+      <h3>What the model wrote</h3>
+      <div class="roll" id="roll" tabindex="0" role="region" aria-label="What the model wrote"><ol id="lines"></ol></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="h-guess">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-guess">Guess before you look</h2>
+      <p>Here is a longer row: 40 boxes, and each one had an 80% chance of a ball. How many boxes will the larger model get right before its first slip?</p>
+    </div>
+    <div class="forty gap" id="forty" role="img"></div>
+    <div class="steer">
+      <label class="slider"><span>My guess <output id="guessOut">20 boxes</output></span>
+        <input id="guess" type="range" min="0" max="40" value="20" step="1"></label>
+      <button class="btn" id="guessGo" type="button">Show the real runs</button>
+    </div>
+    <div id="reveal" hidden>
+      <p class="gap" id="guessSays" role="status"></p>
+      <figure class="gap">
+        <div id="spread"></div>
+        <figcaption class="note">200 rows like this one, by how many boxes the larger model got right before its first slip. The white ball is your guess.</figcaption>
+      </figure>
+      <p class="note">The smaller model got <span data-n="meanSmall">5.3</span> boxes right on average. Neither model finished a single row of 40.</p>
+      <details><summary>See the numbers</summary><div class="scroll" id="spreadTable"></div></details>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-down">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-down">Putting one down is the hard part</h2>
+      <div>
+        <p>Each box gives the model one small job. Passing an empty box with nothing in hand is easy. So is picking up a ball, though the smaller model often misses the first one. Dropping a ball is the hard job, for both.</p>
+        <p>The larger model slips at <span data-n="drop">59%</span> of the boxes where it has to drop a ball, and at <span data-n="other">5%</span> of all the others. When it is holding just one ball, it gets <span data-n="last">91%</span> of those drops wrong.</p>
+      </div>
+    </div>
+    <figure class="gap">
+      <div class="legend"><span><i class="big"></i>Larger model, 3B</span><span><i class="small"></i>Smaller model, 1.5B</span></div>
+      <div class="bars" id="jobs"></div>
+      <figcaption class="note">How often each model slips, for each job. A box counts only if every line before it was right. Box 1 is left out because it has a problem of its own, described below.</figcaption>
+    </figure>
+    <p class="note">I didn’t predict this. It was noticed after the test, in the same rows, so it needs new rows to confirm it.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-long">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-long">A long row or full hands?</h2>
+      <div>
+        <p>This was the question I started with. Does a model slip because the row is long, or because it is holding many balls? I guessed the long row.</p>
+        <p>These are rows of 40 boxes. If holding more balls were the problem, rows with 80% balls should go wrong first. The rows that are half full do.</p>
+      </div>
+    </div>
+    <figure class="gap">
+      <div class="legend"><span><i class="big"></i>Larger model, 3B</span><span><i class="small"></i>Smaller model, 1.5B</span></div>
+      <div class="panels" id="panels"></div>
+      <figcaption class="note">Share of 200 rows with every line right so far. Almost nothing is left after box 20, so the charts stop there. Move over a chart to read a box.</figcaption>
+    </figure>
+    <div class="pair gap">
+      <div>
+        <h3>Full hands</h3>
+        <p>At the same box number, the larger model slips <span data-n="load">5.8</span> points more often with 5 or more balls in hand than with 1 to 4.</p>
+      </div>
+      <div>
+        <h3>A long row</h3>
+        <p>At the same box and with the same number of balls, it slips <span data-n="length">7.4</span> points more often in rows of 40 or 80 than in rows of 10 or 20. But most of that is one odd box. When a row of 80 starts with a ball, it gets box 1 wrong every time: <span data-n="box1">305</span> out of <span data-n="box1all">305</span>. Without box 1, the gap is <span data-n="lengthLater">1.7</span> points.</p>
+      </div>
+    </div>
+    <p class="gap">So my guess doesn’t hold up well. Both matter a little, and dropping a ball matters far more.</p>
+    <details><summary>See the numbers</summary><div class="scroll" id="compareTable"></div><div class="scroll" id="rightTable"></div></details>
+  </div>
+</section>
+
+<section aria-labelledby="h-five">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-five">Five ways to slip</h2>
+      <p>There is only one right line for each box, so code can find the first wrong one and name what went wrong. Choose a kind to see real examples. I also read 30 slips myself, and agreed with the code on all 30.</p>
+    </div>
+    <div class="five gap">
+      <div class="kinds" id="kinds" role="group" aria-label="Kinds of slip"></div>
+      <div class="example">
+        <div class="typed"><h3 id="exampleFrom"></h3><ol id="exampleLines"></ol></div>
+        <p id="exampleSays" role="status"></p>
+        <div><button class="btn" id="exampleNext" type="button">Another example</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-inside">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-inside">Can you see it from inside?</h2>
+      <div>
+        <p>Something changes inside the model between its last right line and its first wrong one. Sort those changes into five groups, without saying what went wrong. Do the groups match the five kinds of slip?</p>
+        <p>Partly. For the smaller model, looking inside works best. For the larger one, the text of the wrong line does about as well, and a simple rule does slightly better.</p>
+      </div>
+    </div>
+    <figure class="gap">
+      <div class="legend"><span><i class="big"></i>Larger model, 3B</span><span><i class="small"></i>Smaller model, 1.5B</span></div>
+      <div class="bars" id="inside"></div>
+      <figcaption class="note">How well the groups match the kinds of slip. 0 is what chance gives, and 1 would be a perfect match, so every one of these is a weak match. The rule was added after the test.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="h-warn">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-warn">Is there a warning?</h2>
+      <div>
+        <p>Take one line the model got right. From what is going on inside the model at that line, can a simple program tell that the next line will be wrong? It can, very well.</p>
+        <p>That sounds as if the model knows it is about to slip. But a program that knows only the balls in hand and what the next box holds does just as well, with no look inside. It is enough to know that a hard job is coming.</p>
+      </div>
+    </div>
+    <figure class="gap">
+      <div class="legend"><span><i class="big"></i>Larger model, 3B</span><span><i class="small"></i>Smaller model, 1.5B</span></div>
+      <div class="bars" id="warning"></div>
+      <figcaption class="note">How well each program tells a coming slip from a right line. The bars start at 0.5, which is a coin toss, and 1 is never wrong. The last one was added after the test.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="h-trust">
+  <div class="wrap">
+    <div class="pair">
+      <h2 id="h-trust">Would you trust its summary?</h2>
+      <div>
+        <p>After each walk, the model was asked for three facts about it. How long is the longest soliton? That’s the most balls it ever held. How many solitons are there? That’s how many balls have an empty box straight after them. Was any ball lost? The question explained how to read each one off its own lines.</p>
+        <p>These are only the walks where every line was right: <span data-n="walks">159</span> by the larger model and <span data-n="walksSmall">69</span> by the smaller one. Even then, all three facts were right after just <span data-n="allThree">28</span> of them for the larger model and <span data-n="allThreeSmall">0</span> for the smaller.</p>
+      </div>
+    </div>
+    <figure class="gap">
+      <div class="legend"><span><i class="big"></i>Larger model, 3B</span><span><i class="small"></i>Smaller model, 1.5B</span></div>
+      <div class="bars" id="facts"></div>
+      <figcaption class="note">How often each fact was right after a perfect walk. No ball is ever lost, so the right answer there is always no. The larger model said no after all 2,400 walks, including the ones it got wrong, so that answer doesn’t show that it checked.</figcaption>
+    </figure>
+    <div class="pair gap">
+      <div>
+        <h3>A perfect walk, a wrong summary</h3>
+        <p id="sumFrom"></p>
+        <div class="forty short" id="sumRow" role="img"></div>
+        <button class="btn" id="sumNext" type="button">Another one</button>
+      </div>
+      <div class="typed"><h3>What the larger model said</h3><ol id="sumLines"></ol></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-is">
+  <div class="wrap">
+    <h2 id="h-is">What this is and isn’t</h2>
+    <div class="end">
+      <div>
+        <p>This is two small models, Qwen2.5-3B and Qwen2.5-1.5B, on one task. Each did the same 2,400 random rows: 10, 20, 40 or 80 boxes, with 20%, 50% or 80% balls. Every number here comes from all of those rows, unless it says otherwise.</p>
+        <p>The runs at the top are 30 for each model, drawn at random from its rows of 20 boxes. Nobody picked them. The page opens on the first one that has a slip, and the examples further down were drawn at random too.</p>
+        <p>It shows where these models slip, not why. Only the first slip in each row counts, and it usually comes early, so this says little about long walks. Larger models, or another way of asking, might do better.</p>
+        <p>My guesses were <a href="https://github.com/thearyamaan/box-ball-llm/blob/main/GUESS.md">saved before the test</a>, and most were wrong. The code, every answer and the tests are <a href="https://github.com/thearyamaan/box-ball-llm">on GitHub</a>.</p>
+        <p>The row of boxes is the box-ball system. <a href="https://thearyamaan.github.io/box-ball-solitons/">My first page</a> is about the system itself, and what a soliton is.</p>
+      </div>
+      <div>
+        <h3>Closest work</h3>
+        <ul>
+          <li><a href="https://arxiv.org/abs/2506.06941">The Illusion of Thinking</a><br>Shojaee and others. Puzzles that code can check, and where reasoning models break down</li>
+          <li><a href="https://arxiv.org/abs/2506.09250">A comment on it</a><br>Lawsen. Some of those failures came from the test itself</li>
+          <li><a href="https://arxiv.org/abs/2511.14777">The Illusion of Procedural Reasoning</a><br>Samiei and others. Models run a small machine one step at a time</li>
+          <li><a href="https://arxiv.org/abs/2511.02795">Can LLMs subtract numbers?</a><br>Jobanputra and others. Subtraction is much weaker than addition</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Aryamaan Upadhyay</p>
+  <p><a href="https://aryamaanupadhyay.vercel.app">aryamaanupadhyay.vercel.app</a></p>
+</footer>
+<noscript><p class="wrap">The pictures on this page need JavaScript.</p></noscript>
+
+<script src="runs.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const INK = "#14110B", BLUE = "#1F5FE0", BOX = "#F0B21A";
+const NAMES = { big: "the larger model", small: "the smaller model" };
+const MODELS = ["big", "small"];
+const percent = x => `${Math.round(100 * x)}%`;
+const many = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const boxesOf = n => n + (n === 1 ? " box" : " boxes");
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function svg(width, height, label) {
+  const s = el("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
+  s.add = (...a) => { const e = el(...a); s.append(e); return e; };
+  return s;
+}
+function item(text, name) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  if (name) li.className = name;
+  return li;
+}
+function table(caption, head, rows) {
+  return `<table><caption>${caption}</caption><tr>${head.map(h => `<th scope="col">${h}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+
+/* ---------- One run ---------- */
+
+const SPEED = 620;
+const show = { model: "big", at: { big: firstSlip("big"), small: firstSlip("small") }, box: 0, load: 0, timer: 0, done: false };
+
+function firstSlip(model) { return DATA.runs[model].findIndex(run => run.slip); }
+const theRun = () => DATA.runs[show.model][show.at[show.model]];
+
+for (let i = 0; i < 20; i++) {
+  const cell = document.createElement("div"), ball = document.createElement("i");
+  cell.className = "cell"; ball.className = "ball";
+  cell.append(ball, i + 1);
+  $("cells").append(cell);
+}
+const cells = [...$("cells").children];
+
+function place() {
+  const cell = cells[Math.max(show.box - 1, 0)], x = cell.offsetLeft + cell.offsetWidth / 2, tall = $("model").offsetHeight;
+  $("model").style.transform = `translate(${x}px, ${cell.offsetTop - tall - 14}px)`;
+  $("truth").style.transform = `translate(${x}px, ${cell.offsetTop + cell.offsetHeight + 12}px)`;
+}
+function say(text, aloud) {
+  $("says").innerHTML = text;
+  if (aloud) $("aloud").textContent = $("says").textContent;
+}
+function stop() {
+  clearInterval(show.timer);
+  show.timer = 0;
+  $("play").textContent = show.done ? "Watch again" : "Play";
+}
+function start(playing) {
+  stop();
+  const run = theRun(), list = DATA.runs[show.model];
+  Object.assign(show, { box: 0, load: 0, done: false });
+  $("stage").classList.add("jump");
+  cells.forEach((cell, i) => { cell.classList.remove("slip"); cell.firstChild.classList.toggle("up", run.row[i] === "0"); });
+  $("model").textContent = $("truth").textContent = 0;
+  $("model").classList.remove("slip");
+  $("lines").replaceChildren(item("...", "wait"));
+  $("runInfo").textContent = `Run ${show.at[show.model] + 1} of ${list.length}, in a row with about ${run.p}% balls`;
+  say("Both start with 0 balls.");
+  $("next").setAttribute("aria-disabled", "false");
+  place();
+  $("stage").offsetWidth; // let the jump happen before moving again
+  $("stage").classList.remove("jump");
+  stop();
+  if (playing) play();
+}
+function play() {
+  $("play").textContent = "Pause";
+  show.timer = setInterval(() => step(false), SPEED);
+}
+function step(byHand) {
+  if (show.done) return;
+  const run = theRun(), i = show.box++, ball = run.row[i] === "1", held = show.load;
+  show.load = ball ? held + 1 : Math.max(held - 1, 0);
+  const slipped = run.slip === show.box;
+  place();
+  cells[i].firstChild.classList.toggle("up", ball || held === 0);
+  $("truth").textContent = show.load;
+  $("model").textContent = slipped ? run.holds : show.load;
+  if (i === 0) $("lines").replaceChildren();
+  $("lines").append(item(run.lines[i], slipped ? "slip" : ""));
+  if (slipped) {
+    show.done = true;
+    $("model").classList.add("slip");
+    cells[i].classList.add("slip");
+    if (!run.says.startsWith("After")) $("lines").append(item(`The right line:\n${run.right}`, "right"));
+    say(`<strong>Slip.</strong> ${run.says}`, true);
+  } else if (show.box === run.n) {
+    show.done = true;
+    const all = DATA.perfect[show.model][run.p];
+    say(`<strong>No slip.</strong> It got all ${run.n} boxes right. ${cap(NAMES[show.model])} did that in ${all} of its 200 rows like this one.`, true);
+  } else {
+    const did = ball ? "picks up a ball" : held ? "drops a ball" : "has nothing to drop";
+    say(`Box ${show.box}: the carrier ${did} and holds ${show.load}. The model’s line is right.`, byHand);
+  }
+  $("roll").scrollTop = $("roll").scrollHeight;
+  if (show.done) { $("next").setAttribute("aria-disabled", "true"); stop(); }
+}
+$("play").addEventListener("click", () => (show.timer ? stop() : show.done ? start(true) : play()));
+$("next").addEventListener("click", () => { if (show.timer) stop(); step(true); });
+$("another").addEventListener("click", () => {
+  show.at[show.model] = (show.at[show.model] + 1) % DATA.runs[show.model].length;
+  start(!calm.matches);
+});
+document.querySelectorAll("[data-model]").forEach(b => b.addEventListener("click", () => {
+  show.model = b.dataset.model;
+  document.querySelectorAll("[data-model]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  start(!calm.matches);
+}));
+
+/* ---------- The guess ---------- */
+
+const counts = DATA.guess.big, mean = counts.reduce((sum, c, i) => sum + c * i, 0) / 200;
+function rowDraw(place, row) {
+  const filled = [...row];
+  $(place).setAttribute("aria-label", `A row of ${boxesOf(filled.length)} with ${many(filled.filter(b => b === "1").length, "ball")}`);
+  $(place).replaceChildren(...filled.map(b => { const i = document.createElement("i"); if (b === "1") i.className = "on"; return i; }));
+}
+rowDraw("forty", DATA["guess row"]);
+
+function guessDraw() {
+  const mine = +$("guess").value;
+  $("guessOut").textContent = boxesOf(mine);
+  if ($("reveal").hidden) return;
+  const w = $("spread").clientWidth, small = w < 560, h = small ? 260 : 320, m = { l: 34, r: 14, t: 46, b: 62 };
+  const x = v => m.l + (v + 0.5) / 41 * (w - m.l - m.r), y = v => h - m.b - v / 30 * (h - m.t - m.b), wide = (w - m.l - m.r) / 41;
+  const s = svg(w, h, `Number of rows, out of 200, by boxes right before the first slip. The average is ${mean.toFixed(1)}, and the best row got to ${counts.findLastIndex(c => c)}.`);
+  for (let v = 0; v <= 30; v += 10) {
+    s.add("line", { x1: m.l, x2: w - m.r, y1: y(v), y2: y(v), stroke: BOX, "stroke-width": 2 });
+    s.add("text", { x: m.l - 8, y: y(v) + 5, "text-anchor": "end", "font-size": 15 }, v);
+  }
+  counts.forEach((c, i) => { if (c) s.add("rect", { x: x(i) - wide / 2 + 1, y: y(c), width: Math.max(wide - 2, 2), height: y(0) - y(c), rx: 2, fill: INK }).append(el("title", {}, `${boxesOf(i)} right: ${many(c, "row")}`)); });
+  for (let v = 0; v <= 40; v += 10) s.add("text", { x: x(v), y: h - m.b + 36, "text-anchor": "middle", "font-size": 15 }, v);
+  s.add("text", { x: m.l, y: h - 6, "font-size": 15, "font-weight": 700 }, "Boxes right before the first slip");
+  s.add("text", { x: 0, y: 15, "font-size": 15, "font-weight": 700 }, "Rows");
+  s.add("circle", { cx: x(mine), cy: y(0) + 12, r: 9, fill: "#fff", stroke: INK, "stroke-width": 2 });
+  $("spread").replaceChildren(s);
+  const beat = counts.reduce((sum, c, i) => sum + (i >= mine ? c : 0), 0);
+  $("guessSays").innerHTML = `It got <strong>${mean.toFixed(1)} boxes</strong> right on average, and its best row got to ${counts.findLastIndex(c => c)}. ` +
+    (mine === 0 ? "You guessed 0." : `It reached your guess of ${boxesOf(mine)} in ${beat} of 200 rows.`);
+}
+$("guess").addEventListener("input", guessDraw);
+$("guessGo").addEventListener("click", () => {
+  $("reveal").hidden = false;
+  $("guessGo").setAttribute("aria-disabled", "true");
+  guessDraw();
+});
+$("spreadTable").innerHTML = table("Rows of 40 boxes with an 80% chance of a ball, out of 200", ["Boxes right before the first slip", "Larger", "Smaller"],
+  counts.map((c, i) => [i, c, DATA.guess.small[i]]).filter(r => r[1] || r[2]));
+
+/* ---------- Bars ---------- */
+
+function bars(place, rows, { from = 0, to = 1, write }) {
+  $(place).replaceChildren(...rows.map(([name, more, values]) => {
+    const row = document.createElement("div"), label = document.createElement("b"), pair = document.createElement("div");
+    row.className = "bar";
+    label.textContent = name;
+    if (more) { const small = document.createElement("small"); small.textContent = more; label.append(small); }
+    MODELS.forEach((model, i) => {
+      const line = document.createElement("p"), bar = document.createElement("i"), who = document.createElement("span");
+      bar.className = model;
+      bar.style.setProperty("--w", Math.max(0, Math.min(1, (values[i] - from) / (to - from))));
+      who.className = "sr"; who.textContent = cap(NAMES[model]) + ": ";
+      line.append(who, bar, write(values[i], model));
+      pair.append(line);
+    });
+    row.append(label, pair);
+    return row;
+  }));
+}
+const both = f => MODELS.map(f);
+bars("jobs", Object.keys(DATA.jobs.big).map(job => [job, "", both(m => DATA.jobs[m][job][0] / DATA.jobs[m][job][1])]), { write: percent });
+const two = x => x.toFixed(2).replace("-", "−");
+bars("inside", [["The change inside the model", "", "change inside"], ["The text of the wrong line", "", "text of the line"], ["The box number", "", "box number"], ["The balls in hand", "", "load"],
+  ["A simple rule", "Dropping the last ball, another ball, or none", "simple"]].map(([a, b, k]) => [a, b, both(m => DATA.inside[m][k])]), { to: 1, write: two });
+bars("warning", [["Inside the model", "", "inside the model"], ["Box number and balls in hand", "", "box number and load"], ["The same, and more", "Also the length of the row and the next box", "and row length and next box"],
+  ["Balls in hand paired with the next box", "", "simple"]].map(([a, b, k]) => [a, b, both(m => DATA.warning[m][k])]), { from: 0.5, write: two });
+bars("facts", [["The longest soliton", "longest soliton"], ["The number of solitons", "number of solitons"], ["No ball was lost", "balls lost"], ["All three", "all"]]
+  .map(([a, k]) => [a, "", both(m => DATA.facts[m][k] / DATA.facts[m].walks)]), { write: (v, m) => `${Math.round(v * DATA.facts[m].walks)} of ${DATA.facts[m].walks}` });
+
+/* ---------- A long row or full hands? ---------- */
+
+const LAST = 20;
+function panelsDraw() {
+  $("panels").replaceChildren(...[20, 50, 80].map(p => {
+    const part = document.createElement("div"), title = document.createElement("h3"), read = document.createElement("p"), space = document.createElement("div");
+    title.textContent = `${p}% balls`; read.className = "read";
+    part.append(title, space, read);
+    requestAnimationFrame(() => {
+      const w = space.clientWidth, h = 230, m = { l: 48, r: 10, t: 10, b: 46 };
+      const x = v => m.l + v / LAST * (w - m.l - m.r), y = v => h - m.b - v / 200 * (h - m.t - m.b);
+      const of = (model, box) => DATA.right[model][p][box];
+      const tell = box => `After box ${box}: ${percent(of("big", box) / 200)} of rows for the larger model, ${percent(of("small", box) / 200)} for the smaller.`;
+      const s = svg(w, h, `Rows still right with ${p}% balls. ${[1, 5, 10, 20].map(tell).join(" ")}`);
+      for (const v of [0, 50, 100]) {
+        s.add("line", { x1: m.l, x2: w - m.r, y1: y(2 * v), y2: y(2 * v), stroke: BOX, "stroke-width": 2 });
+        s.add("text", { x: m.l - 8, y: y(2 * v) + 5, "text-anchor": "end", "font-size": 15 }, v + "%");
+      }
+      for (const v of [0, 5, 10, 15, 20]) s.add("text", { x: x(v), y: h - m.b + 20, "text-anchor": v === 20 ? "end" : "middle", ...(v === 20 ? { dx: 8 } : {}), "font-size": 15 }, v);
+      s.add("text", { x: m.l, y: h - 4, "font-size": 15, "font-weight": 700 }, "Box");
+      const line = s.add("line", { y1: m.t, y2: h - m.b, stroke: INK, "stroke-width": 1, visibility: "hidden" });
+      for (const [model, colour] of [["small", BLUE], ["big", INK]])
+        s.add("path", { d: "M" + Array.from({ length: LAST + 1 }, (_, b) => `${x(b)} ${y(of(model, b))}`).join("L"), fill: "none", stroke: colour, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      const dots = [["small", BLUE], ["big", INK]].map(([model, fill]) => [model, s.add("circle", { r: 6, fill, stroke: "#FFC629", "stroke-width": 2 })]);
+      const at = box => {
+        read.textContent = tell(box);
+        dots.forEach(([model, dot]) => { dot.setAttribute("cx", x(box)); dot.setAttribute("cy", y(of(model, box))); });
+        line.setAttribute("x1", x(box)); line.setAttribute("x2", x(box));
+      };
+      const move = e => { line.setAttribute("visibility", "visible"); at(Math.max(1, Math.min(LAST, Math.round((e.clientX - s.getBoundingClientRect().left - m.l) / (w - m.l - m.r) * LAST)))); };
+      s.addEventListener("pointermove", move);
+      s.addEventListener("pointerdown", move);
+      s.addEventListener("pointerleave", () => { line.setAttribute("visibility", "hidden"); at(5); });
+      at(5);
+      space.replaceChildren(s);
+    });
+    return part;
+  }));
+}
+const points = x => `${x < 0 ? "−" : "+"}${Math.abs(100 * x).toFixed(1)}`;
+const ranged = ([d, [low, high]]) => `${points(d)} (${points(low)} to ${points(high)})`;
+$("compareTable").innerHTML = table("How many more slips, in percentage points, with the 95% range", ["Compared", "Larger", "Smaller", "Larger, without box 1", "Smaller, without box 1"],
+  [["5 or more balls in hand, against 1 to 4", "load"], ["Box 11 and later, against boxes 1 to 10", "walk"], ["Rows of 40 or 80, against 10 or 20", "length"]]
+    .map(([name, k]) => [name, ...["planned", "later"].flatMap(when => both(m => ranged(DATA.compare[m][k][when])))]));
+$("rightTable").innerHTML = table("Rows of 40 boxes still right after each box, out of 200", ["After box", ...[20, 50, 80].flatMap(p => [`${p}%, larger`, `${p}%, smaller`])],
+  [1, 2, 3, 5, 8, 10, 15, 20, 40].map(b => [b, ...[20, 50, 80].flatMap(p => both(m => DATA.right[m][p][b]))]));
+
+/* ---------- Five ways ---------- */
+
+const MEANS = {
+  "miscounted": "The number of balls it says it holds is wrong.",
+  "misread the box": "It says “ball” for an empty box, or the other way round.",
+  "broke the rule": "It did something the rule doesn’t allow, such as walking past an empty box without dropping a ball.",
+  "contradicted itself": "It counted right, but the box it leaves behind doesn’t match.",
+  "lost its place": "It wrote a line for the wrong box.",
+};
+const five = { kind: "miscounted", at: 0 };
+const examples = kind => MODELS.flatMap(m => DATA.kinds[m][kind].examples.map(e => ({ ...e, model: m })));
+$("kinds").append(...Object.keys(MEANS).map(kind => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = `<b>${cap(kind)}</b>${MEANS[kind]}<em>Larger model ${DATA.kinds.big[kind].count.toLocaleString("en-US")}, smaller ${DATA.kinds.small[kind].count.toLocaleString("en-US")}</em>`;
+  b.dataset.kind = kind;
+  b.addEventListener("click", () => { Object.assign(five, { kind, at: 0 }); fiveDraw(); });
+  return b;
+}));
+function fiveDraw() {
+  const all = examples(five.kind), e = all[five.at % all.length];
+  for (const b of $("kinds").children) b.setAttribute("aria-pressed", b.dataset.kind === five.kind);
+  $("exampleFrom").textContent = `${cap(NAMES[e.model])}, in a row of ${e.n} boxes`;
+  $("exampleLines").replaceChildren(...(e.lines.length > 1 ? [item(e.lines[0])] : []), item(e.lines.at(-1), "slip"), item(`The right line:\n${e.right}`, "right"));
+  $("exampleSays").textContent = e.says;
+}
+$("exampleNext").addEventListener("click", () => { five.at++; fiveDraw(); });
+
+/* ---------- The summary ---------- */
+
+let sum = 0;
+function sumDraw() {
+  const all = DATA.summary.big.examples, e = all[sum % all.length], names = ["longest soliton", "number of solitons", "balls lost"];
+  $("sumFrom").textContent = `The larger model walked this row of ${e.n} boxes without one slip. Then it was asked for the three facts.`;
+  rowDraw("sumRow", e.row);
+  $("sumLines").replaceChildren(...names.map((name, i) => {
+    const line = item(`${name}: ${e.said[i]}`);
+    if (e.said[i] !== e.true[i]) { const fix = document.createElement("b"); fix.textContent = `  It was ${e.true[i]}.`; line.append(fix); }
+    return line;
+  }));
+}
+$("sumNext").addEventListener("click", () => { sum++; sumDraw(); });
+
+/* ---------- Start ---------- */
+
+let seen = 0;
+function layout() {
+  const w = document.documentElement.clientWidth;
+  if (w === seen) return;
+  seen = w;
+  $("stage").classList.add("jump"); place(); $("stage").offsetWidth; $("stage").classList.remove("jump");
+  panelsDraw(); guessDraw();
+}
+fiveDraw(); sumDraw(); start(false); layout();
+addEventListener("resize", layout);
+document.fonts.ready.then(place);
+if (!calm.matches) setTimeout(() => { if (!show.timer && !show.box) play(); }, 900);
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Mostly when it has to put one down. Walking along a row of boxes, Qwen2.5-3B makes its first slip at 59% of the boxes where a ball must be dropped, and at 5% of the others. When it holds just one ball, it gets 91% of those drops wrong. It never finished a row of 40 or 80 boxes without a slip.
 
+**Watch it happen:** [real runs, box by box](https://thearyamaan.github.io/box-ball-llm/) in your browser.
+
 <img src="figures/where_it_slips.png" width="700" alt="Share of boxes where each model makes its first slip, by what the box asks for. Dropping a ball is hard, and dropping the last one is wrong more than 90% of the time for both models">
 
 The graph leaves out box 1, which has a problem of its own (below). This pattern was noticed after the test. My guess, written before any model saw a row, said something else.
@@ -150,6 +152,7 @@ A search on 1 January 2027 found no earlier test of language models on the box-b
 | `inside.py` | Groups the changes inside the model, and tests the warning |
 | `facts.py` | Asks for the three facts and checks them |
 | `extra.py`, `first_box.py` | Everything that was added after the test, and the graph |
+| `make_page.py`, `docs/` | The website, built from the saved answers. The runs on it were drawn at random |
 | `boxball.py` | The simulator from [box-ball-solitons](https://github.com/thearyamaan/box-ball-solitons), unchanged. The answer keys are checked against it on 1,000 random rows |
 | `data/` | All 4,800 answers, the practice rows, the facts and every result |
 

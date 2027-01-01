@@ -1,0 +1,194 @@
+{
+ "Qwen2.5-3B-Instruct": {
+  "by job": {
+   "Pick up the first ball": [
+    61,
+    1173
+   ],
+   "Pick up another ball": [
+    109,
+    4711
+   ],
+   "Pass an empty box, holding none": [
+    31,
+    2931
+   ],
+   "Put down a ball, holding 1": [
+    1201,
+    1313
+   ],
+   "Put down a ball, holding 2 to 4": [
+    147,
+    1043
+   ],
+   "Put down a ball, holding 5 or more": [
+    293,
+    424
+   ]
+  },
+  "put down": {
+   "put down a ball": [
+    1641,
+    2780
+   ],
+   "anything else": [
+    600,
+    11215
+   ]
+  },
+  "without box 1": {
+   "load": {
+    "first": 0.18910427373636254,
+    "second": 0.24727274894392176,
+    "difference": 0.05816847520755922,
+    "cases": [
+     1975,
+     1931
+    ],
+    "range": [
+     0.03471146915821635,
+     0.0797933616407551
+    ],
+    "enough": true
+   },
+   "walk": {
+    "first": 0.16279992523066483,
+    "second": 0.21598513543228529,
+    "difference": 0.05318521020162045,
+    "cases": [
+     10145,
+     1019
+    ],
+    "range": [
+     0.03318201425128433,
+     0.07303844240495412
+    ],
+    "enough": true
+   },
+   "length": {
+    "first": 0.14853729751412198,
+    "second": 0.16601135603923403,
+    "difference": 0.01747405852511205,
+    "cases": [
+     6765,
+     4605
+    ],
+    "range": [
+     0.010487883563543455,
+     0.022632018593772143
+    ],
+    "enough": true
+   }
+  },
+  "box 1 of 80, a ball": [
+   305,
+   305
+  ],
+  "simple rivals": {
+   "groups": 0.2693108462660215,
+   "warning": {
+    "score": 0.9765452387205348,
+    "range": [
+     0.9708041893661568,
+     0.9818216575328527
+    ]
+   }
+  }
+ },
+ "Qwen2.5-1.5B-Instruct": {
+  "by job": {
+   "Pick up the first ball": [
+    584,
+    1187
+   ],
+   "Pick up another ball": [
+    111,
+    3036
+   ],
+   "Pass an empty box, holding none": [
+    24,
+    2817
+   ],
+   "Put down a ball, holding 1": [
+    707,
+    748
+   ],
+   "Put down a ball, holding 2 to 4": [
+    349,
+    597
+   ],
+   "Put down a ball, holding 5 or more": [
+    235,
+    235
+   ]
+  },
+  "put down": {
+   "put down a ball": [
+    1291,
+    1580
+   ],
+   "anything else": [
+    1040,
+    9440
+   ]
+  },
+  "without box 1": {
+   "load": {
+    "first": 0.34853807611407234,
+    "second": 0.38499540444288766,
+    "difference": 0.03645732832881532,
+    "cases": [
+     417,
+     857
+    ],
+    "range": [
+     -0.021716322343174364,
+     0.09268739615825934
+    ],
+    "enough": true
+   },
+   "walk": {
+    "first": 0.13304504999748143,
+    "second": 0.2473267541557333,
+    "difference": 0.11428170415825187,
+    "cases": [
+     3911,
+     305
+    ],
+    "range": [
+     0.09397396366348933,
+     0.13987619290835476
+    ],
+    "enough": true
+   },
+   "length": {
+    "first": 0.19510441021586744,
+    "second": 0.2377760556740572,
+    "difference": 0.04267164545818977,
+    "cases": [
+     4639,
+     3739
+    ],
+    "range": [
+     0.03450681593143022,
+     0.050948018263824786
+    ],
+    "enough": true
+   }
+  },
+  "box 1 of 80, a ball": [
+   305,
+   305
+  ],
+  "simple rivals": {
+   "groups": 0.08698186280466857,
+   "warning": {
+    "score": 0.9596122383194053,
+    "range": [
+     0.9534870900629648,
+     0.9658193940157569
+    ]
+   }
+  }
+ }
+}

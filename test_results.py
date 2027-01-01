@@ -1,10 +1,14 @@
 """Made-up models with a known weakness. The comparisons have to find that weakness and no other."""
 
+import csv
+from collections import Counter
+
 import numpy as np
 import pytest
 
 from results import cases, check, compare, compare_with_range, match, still_right
-from walk import MISCOUNTED, SHARES, SIZES, make_problem
+from run import DATA, load
+from walk import KINDS, MISCOUNTED, SHARES, SIZES, first_slip, make_problem, read_answer
 
 
 def pretend(chance, each=200, seed=0):
@@ -58,3 +62,13 @@ def test_still_right_goes_down_from_box_to_box():
     curve = still_right(checked, 0.5)
     assert len(curve) == 80 and curve == sorted(curve, reverse=True)
     assert curve[0] == pytest.approx(0.95, abs=0.06)
+
+
+def test_the_30_slips_read_by_hand_have_the_names_the_code_gives():
+    answers = {model: {(r["n"], r["p"], r["seed"]): r["answer"] for r in load(DATA / f"test_Qwen2.5-{model}-Instruct.jsonl")} for model in ("3B", "1.5B")}
+    rows = list(csv.DictReader(open(DATA / "read_30.csv", encoding="utf-8")))
+    for row in rows:
+        job = int(row["boxes"]), float(row["share"]), int(row["seed"])
+        assert first_slip(read_answer(answers[row["model"]][job]), make_problem(*job)[1])[1] == row["program"]
+    counts = Counter(row["program"] for row in rows)
+    assert len(rows) == 30 and set(counts) == set(KINDS) and 4 <= min(counts.values()) and max(counts.values()) <= 7

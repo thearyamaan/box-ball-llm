@@ -1,0 +1,31 @@
+number,model,boxes,share,seed,mine,program
+1,3B,80,0.8,49,miscounted,miscounted
+2,3B,10,0.5,128,broke the rule,broke the rule
+3,1.5B,20,0.5,1,miscounted,miscounted
+4,1.5B,80,0.2,104,lost its place,lost its place
+5,3B,20,0.2,121,broke the rule,broke the rule
+6,1.5B,80,0.2,95,lost its place,lost its place
+7,3B,80,0.5,79,contradicted itself,contradicted itself
+8,3B,40,0.8,33,misread the box,misread the box
+9,3B,80,0.8,111,misread the box,misread the box
+10,1.5B,10,0.5,97,misread the box,misread the box
+11,3B,10,0.2,136,broke the rule,broke the rule
+12,1.5B,80,0.5,96,lost its place,lost its place
+13,1.5B,10,0.2,0,contradicted itself,contradicted itself
+14,3B,80,0.2,39,broke the rule,broke the rule
+15,3B,80,0.8,141,contradicted itself,contradicted itself
+16,1.5B,10,0.5,105,contradicted itself,contradicted itself
+17,3B,80,0.5,113,contradicted itself,contradicted itself
+18,1.5B,80,0.5,142,lost its place,lost its place
+19,1.5B,40,0.5,45,misread the box,misread the box
+20,1.5B,10,0.5,143,contradicted itself,contradicted itself
+21,3B,20,0.8,167,miscounted,miscounted
+22,3B,20,0.8,104,miscounted,miscounted
+23,3B,80,0.2,19,misread the box,misread the box
+24,1.5B,10,0.5,131,miscounted,miscounted
+25,3B,20,0.8,128,broke the rule,broke the rule
+26,1.5B,40,0.5,147,misread the box,misread the box
+27,3B,20,0.2,139,broke the rule,broke the rule
+28,3B,40,0.5,141,miscounted,miscounted
+29,1.5B,40,0.5,76,miscounted,miscounted
+30,3B,20,0.5,12,misread the box,misread the box

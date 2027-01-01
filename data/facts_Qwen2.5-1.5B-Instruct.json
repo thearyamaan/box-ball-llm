@@ -1,0 +1,49 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "facts": {
+  "every line right": {
+   "longest soliton": [
+    64,
+    5,
+    0
+   ],
+   "number of solitons": [
+    30,
+    39,
+    0
+   ],
+   "balls lost": [
+    10,
+    59,
+    0
+   ]
+  },
+  "a slip in the walk": {
+   "longest soliton": [
+    392,
+    1939,
+    0
+   ],
+   "number of solitons": [
+    206,
+    2125,
+    0
+   ],
+   "balls lost": [
+    138,
+    2193,
+    0
+   ]
+  }
+ },
+ "all three right": {
+  "every line right": [
+   0,
+   69
+  ],
+  "a slip in the walk": [
+   14,
+   2331
+  ]
+ }
+}

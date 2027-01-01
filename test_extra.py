@@ -21,9 +21,9 @@ def test_it_finds_the_job_a_model_is_bad_at():
     shares = {job: slips / boxes for job, (slips, boxes) in by_job(found).items()}
     assert shares.pop("Put down a ball, holding 1") == pytest.approx(0.3, abs=0.03)
     assert max(shares.values()) < 0.03
-    sides = put_down(found)
-    assert sum(boxes for _, boxes in sides.values()) == len(found)
-    assert sum(slips for slips, _ in sides.values()) == sum(case["slipped"] for case in found)
+    sides, later = put_down(found), [case for case in found if case["box"] > 1]
+    assert sum(boxes for _, boxes in sides.values()) == len(later) < len(found)
+    assert sum(slips for slips, _ in sides.values()) == sum(case["slipped"] for case in later)
 
 
 def test_the_simple_rival_sees_a_slip_that_depends_on_the_job_and_nothing_else():

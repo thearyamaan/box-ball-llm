@@ -33,8 +33,8 @@ def by_job(found):
 
 
 def put_down(found):
-    """Return (slips, boxes) where a ball must be put down, and everywhere else, box 1 included."""
-    sides = [[c["slipped"] for c in found if (not c["ball"] and c["load"] > 0) == side] for side in (True, False)]
+    """Return (slips, boxes) where a ball must be put down, and everywhere else, leaving out box 1."""
+    sides = [[c["slipped"] for c in found if c["box"] > 1 and (not c["ball"] and c["load"] > 0) == side] for side in (True, False)]
     return {name: [sum(side), len(side)] for name, side in zip(("put down a ball", "anything else"), sides)}
 
 

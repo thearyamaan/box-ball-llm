@@ -1,6 +1,6 @@
 # Where does a language model lose track of the balls?
 
-Mostly when it has to put one down. Walking along a row of boxes, Qwen2.5-3B makes its first slip at 59% of the boxes where a ball must be dropped, and at 5% of the others. When it holds just one ball, it gets 91% of those drops wrong. It never finished a row of 40 or 80 boxes without a slip.
+Mostly when it has to put one down. Walking along a row of boxes, Qwen2.5-3B makes its first slip at 59% of the boxes where a ball must be dropped, and at 2% of the others, with box 1 left out. When it holds just one ball, it gets 91% of those drops wrong. It never finished a row of 40 or 80 boxes without a slip.
 
 **Watch it happen:** [real runs, box by box](https://thearyamaan.github.io/box-ball-llm/) in your browser.
 

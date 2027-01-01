@@ -9,7 +9,7 @@ from walk import SHARES, SIZES, first_slip, make_key, make_problem, read_answer
 MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
 PRACTICE_ROWS = 50
 TOKENS_A_LINE = 24  # a line takes about 19, so this leaves room
-CHOSEN = None       # set once, after the practice rows and before the test
+CHOSEN = "one message"  # set once, after the practice rows and before the test
 
 RULES = """A carrier walks along a row of boxes from left to right, visiting each box once. It starts with 0 balls.
 - If the box holds a ball, the carrier picks it up. The box is now empty.

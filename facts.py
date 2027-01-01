@@ -60,9 +60,17 @@ def ask_facts(model, tokenizer, rows, way, room, save, use="test"):
             + [{"role": "assistant", "content": row["answer"]}, {"role": "user", "content": QUESTION}],
             tokenize=False, add_generation_prompt=True) for row in batch]
         tokens = tokenizer(prompts, return_tensors="pt", padding=True, padding_side="left").to(model.device)
-        with torch.inference_mode():
-            written = model.generate(**tokens, max_new_tokens=60, do_sample=False, repetition_penalty=1.0, temperature=None,
-                                     top_p=None, top_k=None, pad_token_id=tokenizer.pad_token_id)
+        try:
+            with torch.inference_mode():
+                written = model.generate(**tokens, max_new_tokens=60, do_sample=False, repetition_penalty=1.0, temperature=None,
+                                         top_p=None, top_k=None, pad_token_id=tokenizer.pad_token_id)
+        except torch.cuda.OutOfMemoryError:
+            if len(batch) == 1:
+                raise
+            torch.cuda.empty_cache()
+            room = room * 2 // 3
+            print("fewer walks at once:", room, flush=True)
+            continue
         for row, text in zip(batch, tokenizer.batch_decode(written[:, tokens["input_ids"].shape[1]:], skip_special_tokens=True)):
             save({"n": row["n"], "p": row["p"], "seed": row["seed"], "facts": text})
         start += len(batch)
